@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Appointments – MediFlow AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="bg-gray-950 text-white min-h-screen">
+
+  <nav class="glass-nav fixed top-0 left-0 right-0 z-50 px-6 py-4 flex items-center justify-between">
+    <a href="index.html" class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center">
+        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+        </svg>
+      </div>
+      <span class="text-xl font-bold neon-text">MediFlow AI</span>
+    </a>
+    <div class="hidden md:flex items-center gap-1">
+      <a href="index.html" class="nav-link">Dashboard</a>
+      <a href="hospital-map.html" class="nav-link">Hospital Map</a>
+      <a href="appointments.html" class="nav-link active">Appointments</a>
+      <a href="symptom-checker.html" class="nav-link">AI Symptom Checker</a>
+      <a href="emergency.html" class="nav-link emergency-btn">🚨 Emergency</a>
+      <a href="medicines.html" class="nav-link">Medicines</a>
+      <a href="admin.html" class="nav-link">Admin</a>
+    </div>
+  </nav>
+
+  <main class="pt-20 px-4 md:px-8 pb-10 max-w-screen-xl mx-auto">
+
+    <div class="mt-6 mb-8 flex items-center justify-between">
+      <div>
+        <h1 class="text-3xl font-bold mb-1">Appointment <span class="neon-text">Booking</span></h1>
+        <p class="text-gray-400">Book doctor appointments and manage your queue</p>
+      </div>
+      <button onclick="showBookingModal()" class="btn-primary">+ Book Appointment</button>
+    </div>
+
+    <!-- Tabs -->
+    <div class="flex gap-2 mb-6">
+      <button onclick="switchTab('book')" class="tab-btn active px-4 py-2 rounded-xl text-sm font-medium bg-cyan-500/20 text-cyan-400 border border-cyan-500/30" data-tab="book">Book New</button>
+      <button onclick="switchTab('queue')" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-gray-800 text-gray-400 hover:bg-gray-700 transition-colors" data-tab="queue">Queue Status</button>
+      <button onclick="switchTab('history')" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-gray-800 text-gray-400 hover:bg-gray-700 transition-colors" data-tab="history">My Appointments</button>
+    </div>
+
+    <!-- Book Tab -->
+    <div id="tab-book" class="tab-content">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <div class="glass-card rounded-2xl p-6">
+          <h2 class="text-lg font-semibold mb-5">New Appointment</h2>
+          <form id="bookingForm" onsubmit="bookAppointment(event)" class="space-y-4">
+
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="form-label">Patient Name *</label>
+                <input type="text" id="bPatientName" class="form-input" placeholder="Full name" required />
+              </div>
+              <div>
+                <label class="form-label">Phone *</label>
+                <input type="tel" id="bPatientPhone" class="form-input" placeholder="+1-555-0000" required />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="form-label">Age</label>
+                <input type="number" id="bPatientAge" class="form-input" placeholder="Age" min="0" max="120" />
+              </div>
+              <div>
+                <label class="form-label">Gender</label>
+                <select id="bPatientGender" class="form-input">
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="form-label">Hospital *</label>
+              <select id="bHospital" class="form-input" onchange="loadDoctors()" required>
+                <option value="">Select hospital...</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="form-label">Doctor *</label>
+              <select id="bDoctor" class="form-input" required>
+                <option value="">Select doctor...</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="form-label">Date *</label>
+                <input type="date" id="bDate" class="form-input" required />
+              </div>
+              <div>
+                <label class="form-label">Time Slot *</label>
+                <select id="bTimeSlot" class="form-input" required>
+                  <option value="">Select time...</option>
+                  <option>09:00 AM</option><option>09:30 AM</option>
+                  <option>10:00 AM</option><option>10:30 AM</option>
+                  <option>11:00 AM</option><option>11:30 AM</option>
+                  <option>02:00 PM</option><option>02:30 PM</option>
+                  <option>03:00 PM</option><option>03:30 PM</option>
+                  <option>04:00 PM</option><option>04:30 PM</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="form-label">Appointment Type</label>
+              <select id="bType" class="form-input">
+                <option value="consultation">Consultation</option>
+                <option value="follow-up">Follow-up</option>
+                <option value="checkup">Checkup</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="form-label">Symptoms / Reason</label>
+              <textarea id="bSymptoms" class="form-input" rows="3" placeholder="Describe your symptoms..."></textarea>
+            </div>
+
+            <button type="submit" class="btn-primary w-full py-3">📅 Confirm Booking</button>
+          </form>
+        </div>
+
+        <!-- Booking Confirmation -->
+        <div id="bookingConfirmation" class="hidden glass-card rounded-2xl p-6 text-center">
+          <div class="text-6xl mb-4">✅</div>
+          <h2 class="text-2xl font-bold text-green-400 mb-2">Appointment Booked!</h2>
+          <div id="confirmationDetails" class="text-left space-y-3 mt-6 glass-card rounded-xl p-4"></div>
+          <div class="flex gap-3 mt-6">
+            <button onclick="resetBooking()" class="btn-outline flex-1">Book Another</button>
+            <button onclick="switchTab('queue')" class="btn-primary flex-1">View Queue</button>
+          </div>
+        </div>
+
+        <!-- Doctor Info Card -->
+        <div id="doctorInfoCard" class="hidden glass-card rounded-2xl p-6">
+          <h3 class="font-semibold mb-4">Doctor Information</h3>
+          <div id="doctorInfoContent"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Queue Tab -->
+    <div id="tab-queue" class="tab-content hidden">
+      <div class="glass-card rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-5">
+          <h2 class="text-lg font-semibold">Live Queue Status</h2>
+          <button onclick="loadQueue()" class="btn-outline text-sm px-4 py-2">🔄 Refresh</button>
+        </div>
+        <div id="queueList" class="space-y-3">
+          <p class="text-gray-500 text-sm">Select a doctor and date to view queue</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- History Tab -->
+    <div id="tab-history" class="tab-content hidden">
+      <div class="glass-card rounded-2xl p-6">
+        <h2 class="text-lg font-semibold mb-5">Recent Appointments</h2>
+        <div id="appointmentHistory" class="space-y-3">
+          <div class="animate-pulse h-16 bg-gray-800 rounded-xl"></div>
+          <div class="animate-pulse h-16 bg-gray-800 rounded-xl"></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/appointments.js"></script>
+  <script src="js/nav.js"></script>
+</body>
+</html>

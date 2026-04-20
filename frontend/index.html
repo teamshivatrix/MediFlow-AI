@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediFlow AI – Smart Hospital Resource Balancer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="bg-gray-950 text-white min-h-screen">
+
+  <!-- Navigation -->
+  <nav class="glass-nav fixed top-0 left-0 right-0 z-50 px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center">
+        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+        </svg>
+      </div>
+      <span class="text-xl font-bold neon-text">MediFlow AI</span>
+    </div>
+    <div class="hidden md:flex items-center gap-1">
+      <a href="index.html" class="nav-link active" data-page="home">Dashboard</a>
+      <a href="hospital-map.html" class="nav-link" data-page="map">Hospital Map</a>
+      <a href="appointments.html" class="nav-link" data-page="appointments">Appointments</a>
+      <a href="symptom-checker.html" class="nav-link" data-page="symptoms">AI Symptom Checker</a>
+      <a href="emergency.html" class="nav-link emergency-btn" data-page="emergency">🚨 Emergency</a>
+      <a href="medicines.html" class="nav-link" data-page="medicines">Medicines</a>
+      <a href="admin.html" class="nav-link" data-page="admin">Admin</a>
+    </div>
+    <button class="md:hidden text-gray-400" id="mobileMenuBtn">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+      </svg>
+    </button>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div id="mobileMenu" class="hidden fixed top-16 left-0 right-0 z-40 glass-card mx-4 rounded-2xl p-4">
+    <div class="flex flex-col gap-2">
+      <a href="index.html" class="nav-link-mobile">Dashboard</a>
+      <a href="hospital-map.html" class="nav-link-mobile">Hospital Map</a>
+      <a href="appointments.html" class="nav-link-mobile">Appointments</a>
+      <a href="symptom-checker.html" class="nav-link-mobile">AI Symptom Checker</a>
+      <a href="emergency.html" class="nav-link-mobile text-red-400">🚨 Emergency</a>
+      <a href="medicines.html" class="nav-link-mobile">Medicines</a>
+      <a href="admin.html" class="nav-link-mobile">Admin</a>
+    </div>
+  </div>
+
+  <main class="pt-20 px-4 md:px-8 pb-10 max-w-screen-2xl mx-auto">
+
+    <!-- Hero Header -->
+    <div class="mb-8 mt-4">
+      <h1 class="text-3xl md:text-4xl font-bold mb-2">
+        Hospital Resource <span class="neon-text">Dashboard</span>
+      </h1>
+      <p class="text-gray-400">Real-time monitoring of hospital capacity, patient flow, and emergency services</p>
+    </div>
+
+    <!-- Stats Cards Row -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8" id="statsCards">
+      <div class="stat-card glass-card rounded-2xl p-5 animate-fade-in">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-gray-400 text-sm">Total Hospitals</span>
+          <div class="w-9 h-9 rounded-lg bg-blue-500/20 flex items-center justify-center">
+            <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+            </svg>
+          </div>
+        </div>
+        <div class="text-3xl font-bold text-white" id="statTotalHospitals">—</div>
+        <div class="text-xs text-green-400 mt-1" id="statAvailableHospitals">— available</div>
+      </div>
+
+      <div class="stat-card glass-card rounded-2xl p-5 animate-fade-in" style="animation-delay:0.1s">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-gray-400 text-sm">Available Beds</span>
+          <div class="w-9 h-9 rounded-lg bg-cyan-500/20 flex items-center justify-center">
+            <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+            </svg>
+          </div>
+        </div>
+        <div class="text-3xl font-bold text-white" id="statAvailableBeds">—</div>
+        <div class="text-xs text-gray-400 mt-1" id="statTotalBeds">of — total</div>
+      </div>
+
+      <div class="stat-card glass-card rounded-2xl p-5 animate-fade-in" style="animation-delay:0.2s">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-gray-400 text-sm">ICU Available</span>
+          <div class="w-9 h-9 rounded-lg bg-purple-500/20 flex items-center justify-center">
+            <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+            </svg>
+          </div>
+        </div>
+        <div class="text-3xl font-bold text-white" id="statICUAvailable">—</div>
+        <div class="text-xs text-gray-400 mt-1" id="statICUTotal">of — ICU beds</div>
+      </div>
+
+      <div class="stat-card glass-card rounded-2xl p-5 animate-fade-in" style="animation-delay:0.3s">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-gray-400 text-sm">Active Patients</span>
+          <div class="w-9 h-9 rounded-lg bg-green-500/20 flex items-center justify-center">
+            <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+          </div>
+        </div>
+        <div class="text-3xl font-bold text-white" id="statPatients">—</div>
+        <div class="text-xs text-red-400 mt-1" id="statEmergency">— emergency</div>
+      </div>
+    </div>
+
+    <!-- Charts + Hospital List -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+
+      <!-- Appointments Chart -->
+      <div class="lg:col-span-2 glass-card rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-semibold">Daily Appointments (7 Days)</h2>
+          <span class="text-xs text-gray-400 bg-gray-800 px-3 py-1 rounded-full">Live</span>
+        </div>
+        <canvas id="appointmentsChart" height="120"></canvas>
+      </div>
+
+      <!-- Patient Status Donut -->
+      <div class="glass-card rounded-2xl p-6">
+        <h2 class="text-lg font-semibold mb-4">Patient Status</h2>
+        <canvas id="patientStatusChart" height="200"></canvas>
+        <div id="patientStatusLegend" class="mt-4 space-y-2"></div>
+      </div>
+    </div>
+
+    <!-- Hospital Load + Alerts -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+
+      <!-- Hospital Load -->
+      <div class="glass-card rounded-2xl p-6">
+        <h2 class="text-lg font-semibold mb-4">Hospital Load Status</h2>
+        <div id="hospitalLoadList" class="space-y-3">
+          <div class="animate-pulse h-12 bg-gray-800 rounded-xl"></div>
+          <div class="animate-pulse h-12 bg-gray-800 rounded-xl"></div>
+          <div class="animate-pulse h-12 bg-gray-800 rounded-xl"></div>
+        </div>
+      </div>
+
+      <!-- Alerts -->
+      <div class="glass-card rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-semibold">Active Alerts</h2>
+          <span id="alertBadge" class="text-xs bg-red-500/20 text-red-400 px-2 py-1 rounded-full">0</span>
+        </div>
+        <div id="alertsList" class="space-y-3 max-h-64 overflow-y-auto">
+          <p class="text-gray-500 text-sm">Loading alerts...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <a href="emergency.html" class="quick-action-card glass-card rounded-2xl p-5 text-center hover:border-red-500/50 transition-all group">
+        <div class="text-3xl mb-2">🚨</div>
+        <div class="font-semibold text-sm group-hover:text-red-400 transition-colors">Emergency Mode</div>
+        <div class="text-xs text-gray-500 mt-1">Find nearest ICU</div>
+      </a>
+      <a href="appointments.html" class="quick-action-card glass-card rounded-2xl p-5 text-center hover:border-cyan-500/50 transition-all group">
+        <div class="text-3xl mb-2">📅</div>
+        <div class="font-semibold text-sm group-hover:text-cyan-400 transition-colors">Book Appointment</div>
+        <div class="text-xs text-gray-500 mt-1">Schedule a visit</div>
+      </a>
+      <a href="symptom-checker.html" class="quick-action-card glass-card rounded-2xl p-5 text-center hover:border-purple-500/50 transition-all group">
+        <div class="text-3xl mb-2">🤖</div>
+        <div class="font-semibold text-sm group-hover:text-purple-400 transition-colors">AI Symptom Check</div>
+        <div class="text-xs text-gray-500 mt-1">Get AI diagnosis</div>
+      </a>
+      <a href="medicines.html" class="quick-action-card glass-card rounded-2xl p-5 text-center hover:border-green-500/50 transition-all group">
+        <div class="text-3xl mb-2">💊</div>
+        <div class="font-semibold text-sm group-hover:text-green-400 transition-colors">Find Medicine</div>
+        <div class="text-xs text-gray-500 mt-1">Check availability</div>
+      </a>
+    </div>
+
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/nav.js"></script>
+</body>
+</html>

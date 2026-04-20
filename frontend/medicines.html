@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Medicine Finder – MediFlow AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="bg-gray-950 text-white min-h-screen">
+
+  <nav class="glass-nav fixed top-0 left-0 right-0 z-50 px-6 py-4 flex items-center justify-between">
+    <a href="index.html" class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center">
+        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+        </svg>
+      </div>
+      <span class="text-xl font-bold neon-text">MediFlow AI</span>
+    </a>
+    <div class="hidden md:flex items-center gap-1">
+      <a href="index.html" class="nav-link">Dashboard</a>
+      <a href="hospital-map.html" class="nav-link">Hospital Map</a>
+      <a href="appointments.html" class="nav-link">Appointments</a>
+      <a href="symptom-checker.html" class="nav-link">AI Symptom Checker</a>
+      <a href="emergency.html" class="nav-link emergency-btn">🚨 Emergency</a>
+      <a href="medicines.html" class="nav-link active">Medicines</a>
+      <a href="admin.html" class="nav-link">Admin</a>
+    </div>
+  </nav>
+
+  <main class="pt-20 px-4 md:px-8 pb-10 max-w-screen-xl mx-auto">
+
+    <div class="mt-6 mb-8">
+      <h1 class="text-3xl font-bold mb-2">Medicine <span class="neon-text">Finder</span></h1>
+      <p class="text-gray-400">Search for medicines available at nearby hospitals and pharmacies</p>
+    </div>
+
+    <!-- Search -->
+    <div class="glass-card rounded-2xl p-6 mb-6">
+      <div class="flex gap-3">
+        <input type="text" id="medicineSearch" placeholder="Search by medicine name, generic name, or category..."
+          class="form-input flex-1 text-base" oninput="searchMedicines(this.value)" />
+        <button onclick="searchMedicines(document.getElementById('medicineSearch').value)" class="btn-primary px-6">Search</button>
+      </div>
+      <div class="flex gap-2 mt-3 flex-wrap">
+        <span class="text-xs text-gray-500">Quick search:</span>
+        ${['Paracetamol', 'Antibiotic', 'Insulin', 'Ibuprofen', 'Antidiabetic', 'Inhaler'].map(m =>
+          `<button onclick="quickSearch('${m}')" class="text-xs px-3 py-1.5 rounded-full bg-gray-800 text-gray-300 hover:bg-gray-700 transition-colors">${m}</button>`
+        ).join('')}
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div id="medicineResults" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <!-- Loaded dynamically -->
+    </div>
+
+    <!-- Initial state -->
+    <div id="medicineInitial" class="text-center py-16">
+      <div class="text-6xl mb-4">💊</div>
+      <h3 class="text-xl font-semibold text-gray-300 mb-2">Search for Medicines</h3>
+      <p class="text-gray-500">Type a medicine name to find availability at nearby hospitals</p>
+    </div>
+
+    <div id="medicineEmpty" class="hidden text-center py-16">
+      <div class="text-6xl mb-4">🔍</div>
+      <h3 class="text-xl font-semibold text-gray-300 mb-2">No medicines found</h3>
+      <p class="text-gray-500">Try a different search term</p>
+    </div>
+
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/medicines.js"></script>
+  <script src="js/nav.js"></script>
+</body>
+</html>

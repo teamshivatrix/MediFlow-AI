@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Symptom Checker – MediFlow AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="bg-gray-950 text-white min-h-screen">
+
+  <nav class="glass-nav fixed top-0 left-0 right-0 z-50 px-6 py-4 flex items-center justify-between">
+    <a href="index.html" class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center">
+        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+        </svg>
+      </div>
+      <span class="text-xl font-bold neon-text">MediFlow AI</span>
+    </a>
+    <div class="hidden md:flex items-center gap-1">
+      <a href="index.html" class="nav-link">Dashboard</a>
+      <a href="hospital-map.html" class="nav-link">Hospital Map</a>
+      <a href="appointments.html" class="nav-link">Appointments</a>
+      <a href="symptom-checker.html" class="nav-link active">AI Symptom Checker</a>
+      <a href="emergency.html" class="nav-link emergency-btn">🚨 Emergency</a>
+      <a href="medicines.html" class="nav-link">Medicines</a>
+      <a href="admin.html" class="nav-link">Admin</a>
+    </div>
+  </nav>
+
+  <main class="pt-20 px-4 md:px-8 pb-10 max-w-screen-lg mx-auto">
+
+    <div class="mt-6 mb-8">
+      <h1 class="text-3xl md:text-4xl font-bold mb-2">
+        AI <span class="neon-text">Symptom Checker</span>
+      </h1>
+      <p class="text-gray-400">Describe your symptoms and our AI will analyze them, suggest a diagnosis, and recommend the right department</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+      <!-- Input Panel -->
+      <div class="space-y-6">
+
+        <!-- Symptom Input -->
+        <div class="glass-card rounded-2xl p-6">
+          <h2 class="text-lg font-semibold mb-4">Enter Your Symptoms</h2>
+
+          <div class="flex gap-2 mb-4">
+            <input type="text" id="symptomInput" placeholder="Type a symptom and press Enter..."
+              class="form-input flex-1" onkeydown="if(event.key==='Enter') addSymptom()" />
+            <button onclick="addSymptom()" class="btn-primary px-4">Add</button>
+          </div>
+
+          <!-- Symptom Tags -->
+          <div id="symptomTags" class="flex flex-wrap gap-2 mb-4 min-h-8"></div>
+
+          <!-- Common Symptoms -->
+          <div>
+            <p class="text-xs text-gray-500 mb-2">Common symptoms (click to add):</p>
+            <div class="flex flex-wrap gap-2">
+              ${['Fever', 'Headache', 'Chest Pain', 'Cough', 'Fatigue', 'Nausea', 'Back Pain', 'Dizziness', 'Shortness of Breath', 'Abdominal Pain'].map(s =>
+                `<button onclick="addQuickSymptom('${s}')" class="text-xs px-3 py-1.5 rounded-full bg-gray-800 text-gray-300 hover:bg-gray-700 transition-colors">${s}</button>`
+              ).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- Patient Info -->
+        <div class="glass-card rounded-2xl p-6">
+          <h2 class="text-lg font-semibold mb-4">Patient Information (Optional)</h2>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="form-label">Age</label>
+              <input type="number" id="patientAge" placeholder="e.g. 35" class="form-input" min="0" max="120" />
+            </div>
+            <div>
+              <label class="form-label">Gender</label>
+              <select id="patientGender" class="form-input">
+                <option value="">Select...</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vitals (for Triage) -->
+        <div class="glass-card rounded-2xl p-6">
+          <h2 class="text-lg font-semibold mb-4">Vital Signs (Optional)</h2>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="form-label">Heart Rate (bpm)</label>
+              <input type="number" id="heartRate" placeholder="e.g. 80" class="form-input" />
+            </div>
+            <div>
+              <label class="form-label">O₂ Saturation (%)</label>
+              <input type="number" id="oxygenSat" placeholder="e.g. 98" class="form-input" />
+            </div>
+            <div>
+              <label class="form-label">Temperature (°C)</label>
+              <input type="number" id="temperature" placeholder="e.g. 37.0" step="0.1" class="form-input" />
+            </div>
+            <div>
+              <label class="form-label">Blood Pressure (systolic)</label>
+              <input type="number" id="bloodPressure" placeholder="e.g. 120" class="form-input" />
+            </div>
+          </div>
+        </div>
+
+        <button onclick="analyzeSymptoms()" id="analyzeBtn" class="btn-primary w-full py-4 text-base">
+          🤖 Analyze with AI
+        </button>
+      </div>
+
+      <!-- Results Panel -->
+      <div id="resultsPanel" class="space-y-6">
+
+        <!-- Placeholder -->
+        <div id="resultsPlaceholder" class="glass-card rounded-2xl p-8 text-center">
+          <div class="text-6xl mb-4">🤖</div>
+          <h3 class="text-lg font-semibold text-gray-300 mb-2">AI Ready</h3>
+          <p class="text-gray-500 text-sm">Add your symptoms and click "Analyze with AI" to get an instant assessment</p>
+        </div>
+
+        <!-- Results (hidden) -->
+        <div id="diagnosisResult" class="hidden space-y-4">
+
+          <!-- Triage Level -->
+          <div id="triageCard" class="glass-card rounded-2xl p-6">
+            <div class="flex items-center gap-4">
+              <div id="triageIcon" class="text-4xl"></div>
+              <div>
+                <div class="text-sm text-gray-400 mb-1">Triage Level</div>
+                <div id="triageLevel" class="text-2xl font-bold"></div>
+                <div id="triageAction" class="text-sm text-gray-300 mt-1"></div>
+              </div>
+              <div class="ml-auto">
+                <div id="confidenceBadge" class="text-sm font-semibold px-3 py-1 rounded-full bg-gray-800"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Diagnosis -->
+          <div class="glass-card rounded-2xl p-6">
+            <h3 class="font-semibold mb-3">Possible Diagnosis</h3>
+            <div id="diseaseResult" class="text-xl font-bold text-white mb-2"></div>
+            <div class="flex items-center gap-2 mb-4">
+              <span class="text-sm text-gray-400">Recommended Department:</span>
+              <span id="departmentResult" class="badge badge-available"></span>
+            </div>
+            <div id="conditionsList" class="space-y-2"></div>
+          </div>
+
+          <!-- Recommendations -->
+          <div class="glass-card rounded-2xl p-6">
+            <h3 class="font-semibold mb-3">Recommendations</h3>
+            <ul id="recommendationsList" class="space-y-2"></ul>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex gap-3">
+            <a href="appointments.html" class="btn-primary flex-1 text-center py-3">📅 Book Appointment</a>
+            <a href="hospital-map.html" class="btn-outline flex-1 text-center py-3">🏥 Find Hospital</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/symptom-checker.js"></script>
+  <script src="js/nav.js"></script>
+</body>
+</html>
